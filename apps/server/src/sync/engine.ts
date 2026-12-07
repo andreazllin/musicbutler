@@ -91,7 +91,7 @@ export function runSyncJob(job: Job, input: SyncJobInput): void {
 
 async function run(job: Job, input: SyncJobInput): Promise<void> {
 	const isolateVocals = input.options?.isolateVocals ?? true;
-	const wordTimestamps = input.options?.wordTimestamps ?? true;
+	const wordTimestamps = input.options?.wordTimestamps ?? false;
 	const leadIn = Math.max(0, input.options?.leadInMs ?? 0) / 1000;
 	const spans = stageSpans(isolateVocals);
 

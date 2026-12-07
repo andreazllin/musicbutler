@@ -1,3 +1,5 @@
+import type { SyncType } from "@/stores/settings-store";
+
 /** Playback speeds offered by the sync checker (docs/PLAN.md §7.6). */
 export const PLAYBACK_RATES = [0.75, 1, 1.25] as const;
 
@@ -31,3 +33,14 @@ export const SYNC_STAGE_LABELS = {
 } as const;
 
 export type SyncProgressStage = keyof typeof SYNC_STAGE_LABELS;
+
+/** The two sync types, in the order the controls show them. */
+export const SYNC_TYPE_OPTIONS: { value: SyncType; label: string }[] = [
+	{ value: "line", label: "Line by line" },
+	{ value: "word", label: "Word by word" },
+];
+
+export const SYNC_TYPE_HELP: Record<SyncType, string> = {
+	line: "The sync writes one [mm:ss.xx] tag for each line.",
+	word: "The sync writes a [mm:ss.xx] tag for each line and a <mm:ss.xx> tag for each word (enhanced LRC).",
+};

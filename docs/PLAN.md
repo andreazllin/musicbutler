@@ -967,7 +967,9 @@ The alignment engine produces word timings by default and writes them as
 `<mm:ss.xx>` tags. So v1 writes word level output. `packages/lrc` must parse and
 serialize both forms. See §13.8. Open: whether the confirm dialog offers a
 line-level-only option. *Default:* offer it as the `wordTimestamps` flag in
-`sync.start`, default true.
+`sync.start`, default true. *Changed 2026-12-07:* the flag defaults to false,
+and the Settings screen offers it as the sync type, "Line by line" or "Word by
+word". See docs/DECISIONS.md.
 
 **12.5 The GitHub owner and repository name for the image. Blocks the M9
 publish step only.**

@@ -2,8 +2,9 @@ import { Alert, Paper, SegmentedControl, Select, Stack, Text, Title } from "@man
 import type { Lang, SyncMode } from "@musicbutler/shared";
 import { IconInfoCircle } from "@tabler/icons-react";
 import type { FunctionComponent } from "react";
+import { SYNC_TYPE_HELP, SYNC_TYPE_OPTIONS } from "@/features/lyrics-sync/constants";
 import { useLanguages } from "@/features/lyrics-sync/hooks/use-languages";
-import { useSettingsStore } from "@/stores/settings-store";
+import { type SyncType, useSettingsStore } from "@/stores/settings-store";
 
 /** The value of the language select that means "no fixed default". */
 const FIRST_AVAILABLE = "first";
@@ -15,12 +16,17 @@ const MODE_HELP: Record<SyncMode, string> = {
 		"The server runs the models. It runs one sync at a time, for all the people who use this app.",
 };
 
-/** Where a sync runs and which language the Lyrics Sync screen selects first. */
+/**
+ * Where a sync runs, what it times, and which language the Lyrics Sync screen
+ * selects first.
+ */
 export const SyncSettings: FunctionComponent = () => {
 	const syncMode = useSettingsStore((s) => s.syncMode);
 	const setSyncMode = useSettingsStore((s) => s.setSyncMode);
 	const defaultLang = useSettingsStore((s) => s.defaultLang);
 	const setDefaultLang = useSettingsStore((s) => s.setDefaultLang);
+	const syncType = useSettingsStore((s) => s.syncType);
+	const setSyncType = useSettingsStore((s) => s.setSyncType);
 	const languages = useLanguages();
 
 	const langOptions = [
@@ -68,6 +74,22 @@ export const SyncSettings: FunctionComponent = () => {
 							sync works, but it is slower. Open the app over HTTPS to use more cores.
 						</Alert>
 					)}
+				</Stack>
+
+				<Stack gap={6}>
+					<Text fz="sm" fw={500} id="sync-type-label">
+						Sync type
+					</Text>
+					<SegmentedControl
+						aria-labelledby="sync-type-label"
+						value={syncType}
+						onChange={(value) => setSyncType(value as SyncType)}
+						data={SYNC_TYPE_OPTIONS}
+						maw={360}
+					/>
+					<Text fz="xs" c="dimmed">
+						{SYNC_TYPE_HELP[syncType]}
+					</Text>
 				</Stack>
 
 				<Select

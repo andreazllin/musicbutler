@@ -44,11 +44,12 @@ type LyricsSyncState = {
 	playbackRate: number;
 	setPlaybackRate: (rate: number) => void;
 
-	/** Sync options (docs/PLAN.md §12.4, §12.6). Shared by the dialog and the no-dialog path. */
+	/**
+	 * Sync options (docs/PLAN.md §12.6). Shared by the dialog and the no-dialog
+	 * path. The sync type is a setting (`useSettingsStore`).
+	 */
 	isolateVocals: boolean;
 	setIsolateVocals: (value: boolean) => void;
-	wordTimestamps: boolean;
-	setWordTimestamps: (value: boolean) => void;
 
 	/** Dialogs. */
 	confirmSyncOpen: boolean;
@@ -85,8 +86,6 @@ export const useLyricsSyncStore = create<LyricsSyncState>((set) => ({
 
 	isolateVocals: true,
 	setIsolateVocals: (isolateVocals) => set({ isolateVocals }),
-	wordTimestamps: true,
-	setWordTimestamps: (wordTimestamps) => set({ wordTimestamps }),
 
 	confirmSyncOpen: false,
 	setConfirmSyncOpen: (confirmSyncOpen) => set({ confirmSyncOpen }),

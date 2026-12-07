@@ -3,6 +3,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 /**
+ * What a sync times. `line` writes one `[mm:ss.xx]` tag per line. `word` also
+ * writes a `<mm:ss.xx>` tag per word (enhanced LRC).
+ */
+export const SYNC_TYPES = ["line", "word"] as const;
+export type SyncType = (typeof SYNC_TYPES)[number];
+
+/**
  * The user's settings (the Settings screen). They are preferences of this
  * browser, not of the library, so they persist in localStorage and never
  * reach the server.
@@ -21,10 +28,16 @@ type SettingsState = {
 	 */
 	defaultLang: Lang | null;
 	setDefaultLang: (lang: Lang | null) => void;
+
+	/** What a sync times. `line` is the default. */
+	syncType: SyncType;
+	setSyncType: (type: SyncType) => void;
 };
 
 /** Bump when the shape changes, and give `persist` a `migrate`. */
-const VERSION = 1;
+const VERSION = 2;
+
+type Persisted = Pick<SettingsState, "syncMode" | "defaultLang" | "syncType">;
 
 export const useSettingsStore = create<SettingsState>()(
 	persist(
@@ -33,12 +46,24 @@ export const useSettingsStore = create<SettingsState>()(
 			setSyncMode: (syncMode) => set({ syncMode }),
 			defaultLang: null,
 			setDefaultLang: (defaultLang) => set({ defaultLang }),
+			syncType: "line",
+			setSyncType: (syncType) => set({ syncType }),
 		}),
 		{
 			name: "musicbutler-settings",
 			version: VERSION,
 			storage: createJSONStorage(() => localStorage),
-			partialize: ({ syncMode, defaultLang }) => ({ syncMode, defaultLang }),
+			partialize: ({ syncMode, defaultLang, syncType }): Persisted => ({
+				syncMode,
+				defaultLang,
+				syncType,
+			}),
+			// Version 1 had no sync type. It gets the default.
+			migrate: (persisted, version) => {
+				const state = (persisted ?? {}) as Partial<Persisted>;
+				if (version < 2) return { ...state, syncType: "line" } as Persisted;
+				return state as Persisted;
+			},
 		},
 	),
 );

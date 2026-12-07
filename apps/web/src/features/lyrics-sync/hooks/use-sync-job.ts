@@ -67,7 +67,7 @@ export function useSyncJob(handlers: Handlers) {
 				lyrics: input.lyrics,
 				lang: input.lang,
 				isolateVocals,
-				wordTimestamps: input.options?.wordTimestamps ?? true,
+				wordTimestamps: input.options?.wordTimestamps ?? false,
 				leadInMs: input.options?.leadInMs,
 				asr,
 				separation,

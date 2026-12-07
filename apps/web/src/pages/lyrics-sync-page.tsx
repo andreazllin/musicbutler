@@ -71,9 +71,9 @@ export const LyricsSyncPage: FunctionComponent = () => {
 	const deleteOpen = useLyricsSyncStore((s) => s.deleteOpen);
 	const setDeleteOpen = useLyricsSyncStore((s) => s.setDeleteOpen);
 	const isolateVocals = useLyricsSyncStore((s) => s.isolateVocals);
-	const wordTimestamps = useLyricsSyncStore((s) => s.wordTimestamps);
 	const setPreviewOffset = useLyricsSyncStore((s) => s.setPreviewOffset);
 	const defaultLang = useSettingsStore((s) => s.defaultLang);
+	const syncType = useSettingsStore((s) => s.syncType);
 
 	const [treeWidth, setTreeWidth] = useState(320);
 	const [duration, setDuration] = useState<number | undefined>(undefined);
@@ -201,7 +201,7 @@ export const LyricsSyncPage: FunctionComponent = () => {
 			audioPath: song,
 			lyrics: editorText,
 			lang,
-			options: { isolateVocals, wordTimestamps },
+			options: { isolateVocals, wordTimestamps: syncType === "word" },
 		});
 	};
 

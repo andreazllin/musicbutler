@@ -1,6 +1,8 @@
-import { Paper, Stack, Switch, Text } from "@mantine/core";
+import { Paper, SegmentedControl, Stack, Switch, Text } from "@mantine/core";
 import type { FunctionComponent } from "react";
+import { SYNC_TYPE_HELP, SYNC_TYPE_OPTIONS } from "@/features/lyrics-sync/constants";
 import { useLyricsSyncStore } from "@/stores/lyrics-sync-store";
+import { type SyncType, useSettingsStore } from "@/stores/settings-store";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 type Props = {
@@ -21,8 +23,8 @@ export const SyncConfirmDialog: FunctionComponent<Props> = ({
 }) => {
 	const isolateVocals = useLyricsSyncStore((s) => s.isolateVocals);
 	const setIsolateVocals = useLyricsSyncStore((s) => s.setIsolateVocals);
-	const wordTimestamps = useLyricsSyncStore((s) => s.wordTimestamps);
-	const setWordTimestamps = useLyricsSyncStore((s) => s.setWordTimestamps);
+	const syncType = useSettingsStore((s) => s.syncType);
+	const setSyncType = useSettingsStore((s) => s.setSyncType);
 	return (
 		<ConfirmDialog
 			isOpen={isOpen}
@@ -55,13 +57,22 @@ export const SyncConfirmDialog: FunctionComponent<Props> = ({
 						checked={isolateVocals}
 						onChange={(event) => setIsolateVocals(event.currentTarget.checked)}
 					/>
-					<Switch
-						size="sm"
-						label="Word timestamps"
-						description="This writes a <mm:ss.xx> tag for each word (enhanced LRC), and keeps the line tags."
-						checked={wordTimestamps}
-						onChange={(event) => setWordTimestamps(event.currentTarget.checked)}
-					/>
+					<Stack gap={4}>
+						<Text fz="sm" id="confirm-sync-type-label">
+							Sync type
+						</Text>
+						<SegmentedControl
+							size="xs"
+							aria-labelledby="confirm-sync-type-label"
+							value={syncType}
+							onChange={(value) => setSyncType(value as SyncType)}
+							data={SYNC_TYPE_OPTIONS}
+							maw={280}
+						/>
+						<Text fz="xs" c="dimmed">
+							{SYNC_TYPE_HELP[syncType]} This also changes the setting.
+						</Text>
+					</Stack>
 				</Stack>
 			</Paper>
 		</ConfirmDialog>

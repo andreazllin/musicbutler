@@ -184,8 +184,9 @@ override the model id or point at a local export directory.
    but much better on a dense mix).
 3. A wav2vec2 CTC model produces per-frame character probabilities.
 4. Your lyrics are force-aligned to those frames (CTC forced alignment).
-5. The result is written as enhanced LRC: `[mm:ss.xx]` per line and
-   `<mm:ss.xx>` per word. Word tags can be turned off in the confirm dialog.
+5. The result is written as LRC. The sync type in Settings selects the form.
+   "Line by line" (the default) writes `[mm:ss.xx]` per line. "Word by word"
+   writes enhanced LRC: `[mm:ss.xx]` per line and `<mm:ss.xx>` per word.
 
 A 4-minute song takes about 70 s on an Apple M-series CPU. Numbers in the
 lyrics cannot be aligned (the models have no digits): write them out as words.
