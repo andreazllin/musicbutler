@@ -14,6 +14,16 @@ export const OFFSET_STEP_SECONDS = 0.01;
 /** Auto-scroll of the lyric preview pauses this long after a manual scroll. */
 export const AUTOSCROLL_SUSPEND_MS = 3000;
 
+/** Timeline zoom range, in pixels per second. */
+export const TIMELINE_ZOOM_MIN = 8;
+export const TIMELINE_ZOOM_MAX = 480;
+
+/** A dragged clip snaps to the playhead when it comes this close, in pixels. */
+export const TIMELINE_SNAP_PX = 8;
+
+/** ← and → move a selected clip by this much; with Shift, by ten times this. */
+export const TIMELINE_NUDGE_SECONDS = 0.01;
+
 /** nuqs key that holds the selected audio path in the URL (docs/PLAN.md §13.6). */
 export const SONG_QUERY_KEY = "song";
 

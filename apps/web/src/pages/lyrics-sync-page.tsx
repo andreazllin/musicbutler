@@ -1,6 +1,6 @@
 import { Box, Button, Code, Drawer, Flex, Group, Paper, Stack, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { shiftTimestamps } from "@musicbutler/lrc";
+import { applyChanges, shiftTimestamps, type TextChange } from "@musicbutler/lrc";
 import type { BrowserModel, Lang } from "@musicbutler/shared";
 import { IconDeviceFloppy, IconDownload, IconTrash } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,6 +18,7 @@ import { FileTree, SurfaceError } from "@/features/lyrics-sync/components/FileTr
 import { LanguageSelect } from "@/features/lyrics-sync/components/LanguageSelect";
 import { LrcEditor, type LrcEditorHandle } from "@/features/lyrics-sync/components/LrcEditor";
 import { LyricPreview } from "@/features/lyrics-sync/components/LyricPreview";
+import { LyricTimeline } from "@/features/lyrics-sync/components/LyricTimeline";
 import { NoSongSelected } from "@/features/lyrics-sync/components/NoSongSelected";
 import { SyncButton } from "@/features/lyrics-sync/components/SyncButton";
 import { SyncConfirmDialog } from "@/features/lyrics-sync/components/SyncConfirmDialog";
@@ -226,6 +227,13 @@ export const LyricsSyncPage: FunctionComponent = () => {
 		setBuffer(song, next);
 	};
 
+	/** A timeline edit: the editor applies it as one undo step, and the buffer follows. */
+	const onRetime = (changes: TextChange[]) => {
+		if (!song) return;
+		editorRef.current?.applyChanges(changes);
+		setBuffer(song, applyChanges(editorText, changes));
+	};
+
 	return (
 		<Flex h="100%" w="100%" mih={0}>
 			{isNarrow ? (
@@ -317,6 +325,17 @@ export const LyricsSyncPage: FunctionComponent = () => {
 							/>
 						)}
 
+						<LyricTimeline
+							text={editorText}
+							audioRef={audioRef}
+							audioPath={song}
+							durationSeconds={duration}
+							disabled={lrc.isPending || sync.isRunning}
+							onRetime={onRetime}
+							onUndo={() => editorRef.current?.undo()}
+							onRedo={() => editorRef.current?.redo()}
+						/>
+
 						{/* The card does not clip. The slider labels of the player sit above
 						    their thumbs, and the card's own top edge used to cut them in half.
 						    Only the preview below needs clipping, so only it clips. */}
@@ -329,7 +348,18 @@ export const LyricsSyncPage: FunctionComponent = () => {
 										onDurationChange={setDuration}
 									/>
 								</Box>
-								<Box flex={1} mih={0} style={{ overflow: "hidden", borderRadius: "inherit" }}>
+								{/* A flex column, so the lyric list scrolls and the offset row under it
+								    stays in the card however short the card is. */}
+								<Box
+									flex={1}
+									mih={0}
+									style={{
+										overflow: "hidden",
+										borderRadius: "inherit",
+										display: "flex",
+										flexDirection: "column",
+									}}
+								>
 									<LyricPreview text={editorText} audioRef={audioRef} onApplyOffset={applyOffset} />
 								</Box>
 							</Stack>

@@ -51,6 +51,12 @@ type LyricsSyncState = {
 	isolateVocals: boolean;
 	setIsolateVocals: (value: boolean) => void;
 
+	/** The timeline under the editor: open or shut, and its zoom in pixels per second. */
+	timelineOpen: boolean;
+	setTimelineOpen: (open: boolean) => void;
+	timelineZoom: number;
+	setTimelineZoom: (pxPerSecond: number) => void;
+
 	/** Dialogs. */
 	confirmSyncOpen: boolean;
 	setConfirmSyncOpen: (open: boolean) => void;
@@ -86,6 +92,11 @@ export const useLyricsSyncStore = create<LyricsSyncState>((set) => ({
 
 	isolateVocals: true,
 	setIsolateVocals: (isolateVocals) => set({ isolateVocals }),
+
+	timelineOpen: true,
+	setTimelineOpen: (timelineOpen) => set({ timelineOpen }),
+	timelineZoom: 80,
+	setTimelineZoom: (timelineZoom) => set({ timelineZoom }),
 
 	confirmSyncOpen: false,
 	setConfirmSyncOpen: (confirmSyncOpen) => set({ confirmSyncOpen }),

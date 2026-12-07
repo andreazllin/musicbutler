@@ -493,6 +493,7 @@ them per `docs/frontend-structure.md` §4 item 3, and branch on `isPending`.
 1. A header with the song file name, the resolved `.lrc` path, and a dirty
    indicator.
 2. The CodeMirror editor. See §7.4.
+   Under it, the timeline. See §7.7.
 3. The sync checker, which is `AudioPlayer` plus `LyricPreview`. See §7.6.
 4. An action row with **Save**, a language select, **Sync lyrics** (§7.5), and a
    destructive **Delete lyrics**. Delete lyrics clears the editor and saves,
@@ -578,7 +579,23 @@ the build does not hold. Default to the first available language.
   `←` and `→` seek by 2 s.
 
 Three things stay out of v1: a hotkey that stamps the current line, a waveform
-display, and per-word karaoke rendering. Do not build them.
+display, and per-word karaoke rendering. Do not build them. *Changed
+2026-12-07:* the timeline (§7.7) draws a waveform.
+
+### 7.7 The timeline
+
+- `LyricTimeline` sits under the editor. While the text has no timed line, it
+  shows a lock and a closed header. It opens when the text has a timed line.
+- Each line tag is a clip on the line track. Each word tag is a clip on the
+  word track. A clip ends where the next clip starts.
+- A drag moves the start tag of a clip. A line clip takes its words with it.
+  A clip cannot pass its neighbours. A drag snaps to the playhead. Alt turns
+  the snap off.
+- `←` and `→` move a selected clip by 10 ms, and by 100 ms with Shift.
+- Each move edits only the tags that change (`retimeChanges` in
+  `packages/lrc`), as one step of the editor's undo history.
+- Selecting a clip seeks to its start. A drag on the ruler or the waveform
+  scrubs. Ctrl or Cmd with the wheel zooms.
 
 ---
 

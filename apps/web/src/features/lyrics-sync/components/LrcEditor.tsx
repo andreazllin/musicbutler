@@ -1,4 +1,4 @@
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, redo, undo } from "@codemirror/commands";
 import { lintKeymap } from "@codemirror/lint";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
@@ -30,6 +30,14 @@ export type LrcEditorHandle = {
 	 * one step (docs/PLAN.md §10 M8). Used by "Apply offset" and by a finished sync.
 	 */
 	replaceText: (text: string) => void;
+	/**
+	 * Apply sorted, non-overlapping replacements in ONE transaction. The timeline
+	 * uses it to move a few tags without a redraw of the whole document.
+	 */
+	applyChanges: (changes: readonly { from: number; to: number; insert: string }[]) => void;
+	/** The editor's own undo and redo, for the timeline. They do nothing while it is disabled. */
+	undo: () => void;
+	redo: () => void;
 	focus: () => void;
 };
 
@@ -158,6 +166,26 @@ export const LrcEditor: FunctionComponent<Props> = ({
 					// themselves, so it must not come back as an edit.
 					annotations: programmatic.of(true),
 				});
+			},
+			applyChanges: (changes) => {
+				const view = viewRef.current;
+				if (!view || changes.length === 0) return;
+				view.dispatch({
+					changes: [...changes],
+					userEvent: "input.retime",
+					// As above: the caller updates the buffer itself.
+					annotations: programmatic.of(true),
+				});
+			},
+			// Undo and redo are edits like a keystroke, so they come back through
+			// `onChange` and update the buffer.
+			undo: () => {
+				const view = viewRef.current;
+				if (view) undo(view);
+			},
+			redo: () => {
+				const view = viewRef.current;
+				if (view) redo(view);
 			},
 			focus: () => viewRef.current?.focus(),
 		}),
